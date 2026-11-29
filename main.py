@@ -93,7 +93,7 @@ def main():
 
     rstk = restock(low_20, 'Stock levels')
     print(rstk.head()) 
-
+    
     added_reord = reorder_basedon_targetstock(merge2)
     print(added_reord.head())
 
@@ -101,7 +101,7 @@ def main():
 
     sliced_demand_df = sliced_demand_df[sliced_demand_df['Reorder quantity']>0]
 
-    rstk2 = sliced_demand_df.rename(columns={'Reorder quantity': 'Quantity to order'})
+    rstk2 = sliced_demand_df.rename(columns={'Reorder quantity': 'Reorder quantity confirmed'})
 
     optiz = optimize(options_to_choose, rstk2, budget=10000)
     print(optiz)

@@ -31,19 +31,19 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #   Improving customer service and delivery reliability.
 #P1
     restock_dict = {}
-    for SKU, qty in zip(restock_table['SKU'], restock_table['Quantity to order']):
+    for SKU, qty in zip(restock_table['SKU'], restock_table['Reorder quantity confirmed']):
         restock_dict[SKU] = qty
 #Method 1
 #    restock_dict_df = pd.DataFrame([restock_dict])
 #    restock_dict_df = restock_dict_df.T
-#    restock_dict_df.columns = ['Quantity to order']
+#    restock_dict_df.columns = ['Reorder quantity confirmed']
 #rename() is a method, not an attribute like .name
 #    restock_dict_df.index.name = 'SKU'
 
 #Method 2
-    restock_dict_df_column = ['Quantity to order']
+    restock_dict_df_column = ['Reorder quantity confirmed']
     restock_dict_df = pd.DataFrame(columns=restock_dict_df_column, index=restock_dict.keys())    
-    restock_dict_df['Quantity to order'] = restock_dict_df.index.map(restock_dict)
+    restock_dict_df['Reorder quantity confirmed'] = restock_dict_df.index.map(restock_dict)
     restock_dict_df.index.name = 'SKU'
 #matching/filtering step
 # Method 1
