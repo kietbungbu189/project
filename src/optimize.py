@@ -96,26 +96,37 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #one answer belongs to a supplier offer
     order_qty_choices = {}
     user_supply_switches = {}
-    for index2, row_ in filtered_supplier.iterrows():
+    for index2, row_2 in filtered_supplier.iterrows():
 #Pulp 2.0
 #        order_qty_choices[index2] = pulp.LpVariable(f"order_qty{index2}", lowBound=0, cat="Integer")
 #Pulp 4.0
 #every single variable created with add_variable() requires a unique string name as its...
 #... first argument
-        order_qty_choices[index2] = kiet_prob.add_variable(f"order quantity for index {index2}", lowBound=0, upBound=row_['Reorder quantity'], cat="Integer")
+        order_qty_choices[index2] = kiet_prob.add_variable(f"order quantity for index {index2}", lowBound=0, upBound=row_2['Reorder quantity'], cat="Integer")
 #Pulp 2.0        
 #        user_supply_switches[index2] = pulp.LpVariable(f"supply_switch{index2}", lowBound=0, cat="Binary")
 #Pulp 4.0
         user_supply_switches[index2] = kiet_prob.add_variable(f"order switch for index {index2}", lowBound=0, upBound= 1, cat="Binary")
 
+#every linear optimization model follows the exact same three remaining...
+#... stages: Objective Function, Constraints, and Solve/Extract
+
 #P4
-    per_item_cost = {}
-    for index, row_ in filtered_supplier.iterrows():
-        per_item_cost[index] = (row_['Per-unit purchase cost'] + row_.get('Holding cost', 0))*order_qty_choices[index] + user_supply_switches[index]*row_['Shipping cost']    
+#Objective Function
+    print("do_not_overwrite_order_qty_choices /= per_item_cost*order_qty /+ shipping_costs/*supply_switch")
+    print("kiet_prob /+/= do_not_overwrite_order_qty_choices")
+#now you just need to loop over filtered_supplier to build that cost expression using your...
+#... real DataFrame columns and PuLP variable dictionaries
+    a = {}    
+    for index4, row_3 in filtered_supplier.iterrows():
+        a[index4] = row_3['Per-unit purchase cost']*order_qty_choices[index4] + row_3['Shipping cost']*user_supply_switches[index4]
+#a is a dictionary of row cost expressions: ( $10 × [___] ) + ( $20 × [___] )
+#values() is a method, not an attribute
+    kiet_prob += pulp.lpSum(a.values())
 #    print(my_series.values)
-    per_item = pulp.lpSum(per_item_cost.values())
+#    per_item = pulp.lpSum(per_item_cost.values())
 #Keeping the cost objective active
-    to_minimize_prob += per_item
+#    to_minimize_prob += per_item
     
 #P5
 #for key, value in person.items():
