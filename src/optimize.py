@@ -80,14 +80,14 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #The next step is P2: create the optimization problem that will choose among your...
 #... filtered supplier options.
 #P2 
-#    minimize_order_problem = pulp.problem()
+#    kiet_prob = pulp.problem()
 #After the comma on line 70, put pulp.LpMinimize (or pulp.LpMaximize, depending on your goal)
-#    minimize_order_problem = pulp.LpProblem("Order", pulp.Lp.Maximize)
+#    kiet_prob = pulp.LpProblem("Order", pulp.Lp.Maximize)
 #Change it to pulp.LpMinimize (no dot between Lp and Minimize):
-#    minimize_order_problem = pulp.LpProblem("Order", pulp.LpMaximize)
+#    kiet_prob = pulp.LpProblem("Order", pulp.LpMaximize)
 #On line 73, change LpMaximize to LpMinimize, because your objective is to minimize...
 #... purchasing cost
-    minimize_order_problem = pulp.LpProblem("Order", pulp.LpMinimize)
+    kiet_prob = pulp.LpProblem("Order", pulp.LpMinimize)
     
 #P3 
 #Step 2 creates the model. Step 3 defines the decisions that model can make
@@ -99,11 +99,11 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #Pulp 2.0
 #        order_qty_choices[index2] = pulp.LpVariable(f"order_qty{index2}", lowBound=0, cat="Integer")
 #Pulp 4.0
-        order_qty_choices[index2] = minimize_order_problem.add_variable(pick:(1, 0))
+        order_qty_choices[index2] = kiet_prob.add_variable(pick:(1, 0))
 #Pulp 2.0        
 #        user_supply_switches[index2] = pulp.LpVariable(f"supply_switch{index2}", lowBound=0, cat="Binary")
 #Pulp 4.0
-        user_supply_switches[index2] = minimize_order_problem.add_variable(lb=0, ub= 1, is_integer=True)
+        user_supply_switches[index2] = kiet_prob.add_variable(lb=0, ub= 1, is_integer=True)
 
 #P4
     per_item_cost = {}
