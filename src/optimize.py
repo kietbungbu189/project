@@ -105,7 +105,7 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #Pulp 4.0
 #every single variable created with add_variable() requires a unique string name as its...
 #... first argument
-        order_qty_choices[index2] = kiet_prob.add_variable(f"order quantity for index {index2}", lowBound=0, upBound=row_2['Reorder quantity'], cat="Integer")
+        order_qty_choices[index2] = kiet_prob.add_variable(f"order quantity for index {index2}", lowBound=0, upBound=row_2['Max capacity'] cat="Integer")
 #Pulp 2.0        
 #        user_supply_switches[index2] = pulp.LpVariable(f"supply_switch{index2}", lowBound=0, cat="Binary")
 #Pulp 4.0
@@ -133,13 +133,11 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
     
 #P5
 #Constraints
-    kiet_prob += pulp.lpSum(order_qty_choices <= filtered_supplier['Minimum order quantity'])
-    kiet_prob += pulp.lpSum(order_qty_choices >= filtered_supplier['Reorder quantity'])
-
     min_order = {}
     for index5, row_4 in filtered_supplier.iterrows():
         min_order[index5] = row_4['Minimum order quantity']
-        kiet_prob += pulp.lpSum(order_qty_choices[index5] <= min_order[index5])
+        kiet_prob += (order_qty_choices[index5] >= min_order[index5]*user_supply_switches[index5])
+        kiet_prob += (order_qty_choices[index5] <= row_4['Maximum capacity']*user_supply_switches[index5])
 
 #for key, value in person.items():
 #    print(key, "→", value)
