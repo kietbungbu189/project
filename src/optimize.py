@@ -33,10 +33,18 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
     restock_dict = {}
     for SKU, qty in zip(restock_table['SKU'], restock_table['Quantity to order']):
         restock_dict[SKU] = qty
-    restock_dict2 = pd.DataFrame([restock_dict])
-    restock_dict2 = restock_dict2.T
-    restock_dict2.columns = ['Quantity to order']
-    restock_dict2.index.rename = 'SKU'
+#Method 1
+#    restock_dict_df = pd.DataFrame([restock_dict])
+#    restock_dict_df = restock_dict_df.T
+#    restock_dict_df.columns = ['Quantity to order']
+#rename() is a method, not an attribute like .name
+#    restock_dict_df.index.name = 'SKU'
+
+#Method 2
+    restock_dict_df_column = ['Quantity to order']
+    restock_dict_df = pd.DataFrame(columns=restock_dict_df_column, index=restock_dict.keys())    
+    restock_dict_df['Quantity to order'] = restock_dict_df.index.map(restock_dict)
+    restock_dict_df.index.name = 'SKU'
 #matching/filtering step
 # Method 1
 #    to_order = []
@@ -77,17 +85,19 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
     
 #P3 
 #Step 2 creates the model. Step 3 defines the decisions that model can make
+#“What does one answer belong to: a SKU, a supplier offer, or a whole row?”
+#one answer belongs to a supplier offer
     order_qty_choices = {}
     user_supply_switches = {}
-    for index, row_ in filtered_supplier.iterrows():
+    for index2, row_ in filtered_supplier.iterrows():
 #Pulp 2.0
-#        order_qty_choices[index] = pulp.LpVariable(f"order_qty{index}", lowBound=0, cat="Integer")
+#        order_qty_choices[index2] = pulp.LpVariable(f"order_qty{index2}", lowBound=0, cat="Integer")
 #Pulp 4.0
-        order_qty_choices[index] = to_minimize_prob.add_variable(f"order_qty{index}", lowBound=0, cat="Integer")
+        order_qty_choices[index2] = minimize_order_problem.add_variable(pick:(1, 0))
 #Pulp 2.0        
-#        user_supply_switches[index] = pulp.LpVariable(f"supply_switch{index}", lowBound=0, cat="Binary")
+#        user_supply_switches[index2] = pulp.LpVariable(f"supply_switch{index2}", lowBound=0, cat="Binary")
 #Pulp 4.0
-        user_supply_switches[index] = to_minimize_prob.add_variable(f"supply_switch{index}", lowBound=0, cat="Binary")
+        user_supply_switches[index2] = minimize_order_problem.add_variable(lb=0, ub= 1, is_integer=True)
 
 #P4
     per_item_cost = {}
