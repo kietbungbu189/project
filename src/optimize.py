@@ -48,10 +48,11 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #matching/filtering step
 # Method 1
 #    to_order = []
-#    for SKU in restock_table['SKU']:
+#restock_table is a DataFrame, not a dictionary
+#    for index3 in restock_table['SKU']:
 #print(my_series.values)
-#        if SKU in dim_supplier_withSKU['SKU'].values
-#            to_order.append(SKU)
+#        if index3 in dim_supplier_withSKU['SKU'].values
+#            to_order.append(index3)
 #To transition from your earlier set intersection (&) pattern to filtering your...
 #...supplier table with .isin(demand_map.keys()), you shift from comparing... 
 #...matching rows inside a single table to checking whether each... 
@@ -64,9 +65,14 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #... DataFrame. .loc[...] needs a one-dimensional Boolean mask to select rows
 #SKU and isin in the wrong order
 #    a2 = dim_supplier_withSKU.isin.SKU(to_order)
-    a2 = dim_supplier_withSKU['SKU'].isin(to_order)
-    dim_supplier_withSKU = dim_supplier_withSKU[a2]
-#    dim_supplier_withSKU.loc[dim_supplier_withSKU.SKU.isin(to_order)].head()
+
+#Method 1
+#    suppliers_to_order = dim_supplier_withSKU['SKU'].isin(to_order)
+#    suppliers_to_order = dim_supplier_withSKU[suppliers_to_order]
+#    material_result.loc[material_result["Optimized order"] > 0]
+
+#Method 2
+    suppliers_to_order = dim_supplier_withSKU.loc[dim_supplier_withSKU['SKU'].isin(to_order)]
 #save to a variable
 #    filtered_supplier = dim_supplier_withSKU.loc[dim_supplier_withSKU.SKU.isin(to_order)]
     filtered_supplier = dim_supplier_withSKU
