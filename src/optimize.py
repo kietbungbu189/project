@@ -2,6 +2,9 @@ import pulp
 import pandas as pd
 
 def optimize(dim_supplier_withSKU, restock_table, budget):
+#FOR THE SAKE OF SOLVING OUR PROBLEM AT HAND, WE SOLVE THE TARGET PROBLEM OF OPTIMIZING...
+#... INDIVIDUAL SKU PURCHASE INDIRECTLY BY SOLVING THE PROBLEM OF...
+#... A TOTAL PURCHASE ORDER ARCHING ALL SKU'S
 #both systems take an explicitly defined model and use algorithms to...
 #... determine what satisfies its rules
 #OWL and description logics are closely related, but not interchangeable names: OWL is an ontology...
@@ -117,18 +120,27 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
     print("kiet_prob /+/= do_not_overwrite_order_qty_choices")
 #now you just need to loop over filtered_supplier to build that cost expression using your...
 #... real DataFrame columns and PuLP variable dictionaries
-    a = {}    
+    a3 = {}    
     for index4, row_3 in filtered_supplier.iterrows():
-        a[index4] = row_3['Per-unit purchase cost']*order_qty_choices[index4] + row_3['Shipping cost']*user_supply_switches[index4]
-#a is a dictionary of row cost expressions: ( $10 × [___] ) + ( $20 × [___] )
+        a3[index4] = row_3['Per-unit purchase cost']*order_qty_choices[index4] + row_3['Shipping cost']*user_supply_switches[index4]
+#a3 is a dictionary of row cost expressions: ( $10 × [___] ) + ( $20 × [___] )
 #values() is a method, not an attribute
-    kiet_prob += pulp.lpSum(a.values())
+    kiet_prob += pulp.lpSum(a3.values())
 #    print(my_series.values)
 #    per_item = pulp.lpSum(per_item_cost.values())
 #Keeping the cost objective active
 #    to_minimize_prob += per_item
     
 #P5
+#Constraints
+    kiet_prob += pulp.lpSum(order_qty_choices <= filtered_supplier['Minimum order quantity'])
+    kiet_prob += pulp.lpSum(order_qty_choices >= filtered_supplier['Reorder quantity'])
+
+    min_order = {}
+    for index5, row_4 in filtered_supplier.iterrows():
+        min_order[index5] = row_4['Minimum order quantity']
+        kiet_prob += pulp.lpSum(order_qty_choices[index5] <= min_order[index5])
+
 #for key, value in person.items():
 #    print(key, "→", value)
     for key, value in restock_dict.items():
