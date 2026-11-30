@@ -195,4 +195,13 @@ def reorder_basedon_targetstock(table, target_stock=50):
     table['Reorder quantity'] = table.index.map(reod)
     return table
 
+def analyze_order(order_table, to_order_column, ordered_column):
+    order_table['purchase cost'] = order_table['final order']*order_table['Per-unit purchase cost'] 
+    order_table = order_table.groupby("SKU")["purchase cost"].sum()
+    order_table = order_table.reset_index()
+#or:
+#    order_table_pivot = order_table.pivot_table(index="SKU", columns="Options", values=ordered_column, aggfunc="sum", fill_value=0).reset_index()    
+    for key, row_ in order_table.iterrows():
+        print(f"you needed {row_[to_order_column]} for {row_['SKU']}, calculated quantity to order was {row_[ordered_column]} ")
+
 

@@ -120,6 +120,9 @@ def main():
     optiz.to_csv(OPTIMIZING_TABLE)
 
     placed_order = validate_order(optiz, column='final order', option=2)
+#Because PuLP can split one SKU's order across two different suppliers (for example,...
+#... buying 200 from Supplier A and 300 from Supplier B), a single SKU might...
+#... appear on multiple rows in purchase_summary
 
 if __name__ == "__main__":
     main()
