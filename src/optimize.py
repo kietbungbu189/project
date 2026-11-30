@@ -142,7 +142,7 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #for key, value in person.items():
 #    print(key, "→", value)
 #need this because in options() func in transform/py options_per_sku is set to 3
-    for key, value in to_order.items():
+    for key, value in restock_dict.items():
         filtered_for_restock = filtered_supplier[filtered_supplier['SKU']==key].index
 # Method 2
 #        filtered_for_restock = filtered_supplier['SKU'] == key
