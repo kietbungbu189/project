@@ -103,7 +103,9 @@ def main():
 
     rstk2 = sliced_demand_df.rename(columns={'Reorder quantity': 'Reorder quantity confirmed'})
 
-    optiz = optimize(options_to_choose, rstk2, budget=10000)
+    answer_budget = float(input("Please enter budget: "))
+
+    optiz = optimize(options_to_choose, rstk2, budget=answer_budget)
     print(optiz)
 if __name__ == "__main__":
     main()
