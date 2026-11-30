@@ -47,19 +47,23 @@ def validate_warehouse(db):
         if results:
             raise ValueError(f"Main data table '{fact_table}' references this/these {key2} that does not/do not exist in '{dim}' lookup table: {results}")
 
-def validate_order_review(order_review):
+def validate_order(order_table, column, option):
 #Validate edited quantities: numeric, finite, nonnegative whole numbers.
-    for key, row_ in order_review.iterrows():
-        a = row_['Reorder quantity confirmed']
+#Option1: raise error, Option2: silently drop
+    for key, row_ in order_table.iterrows():
+        a = row_[column]
         if (pd.isna(a) or 
         not isinstance(a, (int, float)) or 
         not math.isfinite(a) or 
         np.signbit(a) or 
         a % 1 != 0
         ):
-            raise ValueError(f"quantity for {row_['SKU']} is not a valid order quantity")
+            if option == 1:
+                raise ValueError(f"quantity for {column} of {row_['SKU']} is not a valid order quantity")
+            elif option == 2:
+                order_table.loc[key].drop()
         else:
             pass
-    return order_review
+    return order_table
 #Check for duplicate, missing, or changed SKUs.
 #Remove zero-quantity requests; skip optimisation if none remain.
