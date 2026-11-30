@@ -25,6 +25,7 @@ from src.extract import extract_materials
 from src.analytics import check_material_balance
 from src.analytics import reorder_basedon_targetstock
 from src.config import EIDT_CSV 
+import pandas as pd
 
 #Which materials are likely to run short, which vendor can cover the gap,...
 # and how much cash and extra stock would that order create?
