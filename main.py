@@ -26,6 +26,7 @@ from src.analytics import check_material_balance
 from src.analytics import reorder_basedon_targetstock
 from src.config import EIDT_CSV 
 import pandas as pd
+from src.validate import validate_order_review
 
 #Which materials are likely to run short, which vendor can cover the gap,...
 # and how much cash and extra stock would that order create?
@@ -109,6 +110,7 @@ def main():
     review_order.to_csv(EIDT_CSV, index=False)
     input("Open order_request.csv ... press Enter to continue")
     review_order2 = pd.read_csv(EIDT_CSV)
+    review_order2 = validate_order_review(review_order2)
 
     answer_budget = float(input("Please enter budget: "))
 

@@ -1,5 +1,7 @@
 import sqlite3
 import pandas as pd
+import math
+import numpy as np
 
 #2.4.1 Method 1
 #print(f"\nprint SKU of products sold that is not in dim table product list".upper())
@@ -44,3 +46,20 @@ def validate_warehouse(db):
         results = check_relationship(tables[fact_table], tables[dim], key2)
         if results:
             raise ValueError(f"Main data table '{fact_table}' references this/these {key2} that does not/do not exist in '{dim}' lookup table: {results}")
+
+def validate_order_review(order_review):
+#Validate edited quantities: numeric, finite, nonnegative whole numbers.
+    for key, row_ in order_review.iterrows():
+        a = row_['Reorder quantity confirmed']
+        if (pd.isna(a) or 
+        not isinstance(a, (int, float)) or 
+        not math.isfinite(a) or 
+        np.signbit(a) or 
+        a % 1 != 0
+        ):
+            raise ValueError(f"quantity for {row_['SKU']} is not a valid order quantity")
+        else:
+            pass
+    return order_review
+#Check for duplicate, missing, or changed SKUs.
+#Remove zero-quantity requests; skip optimisation if none remain.
