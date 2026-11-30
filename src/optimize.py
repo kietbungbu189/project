@@ -105,7 +105,7 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #Pulp 4.0
 #every single variable created with add_variable() requires a unique string name as its...
 #... first argument
-        order_qty_choices[index2] = kiet_prob.add_variable(f"order quantity for index {index2}", lowBound=0, upBound=row_2['Max capacity'] cat="Integer")
+        order_qty_choices[index2] = kiet_prob.add_variable(f"order quantity for index {index2}", lowBound=0, upBound=row_2['Max capacity'], cat="Integer")
 #Pulp 2.0        
 #        user_supply_switches[index2] = pulp.LpVariable(f"supply_switch{index2}", lowBound=0, cat="Binary")
 #Pulp 4.0
@@ -137,18 +137,13 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
     for index5, row_4 in filtered_supplier.iterrows():
         min_order[index5] = row_4['Minimum order quantity']
         kiet_prob += (order_qty_choices[index5] >= min_order[index5]*user_supply_switches[index5])
-        kiet_prob += (order_qty_choices[index5] <= row_4['Maximum capacity']*user_supply_switches[index5])
+        kiet_prob += (order_qty_choices[index5] <= row_4['Max capacity']*user_supply_switches[index5])
 
 #for key, value in person.items():
 #    print(key, "→", value)
-    for key, value in restock_dict.items():
-#        if filtered_supplier['SKU'] == key
-#if statement is the right logic, just not used appropriately structure-wise -> fixed:
-        if key not in list(filtered_supplier['SKU']):
-            continue
-        else:
-#In #P3, you named your solver variables after row numbers (0, 1, 2), not SKU
-            filtered_for_restock = filtered_supplier[filtered_supplier['SKU']==key].index
+#need this because in options() func in transform/py options_per_sku is set to 3
+    for key, value in to_order.items():
+        filtered_for_restock = filtered_supplier[filtered_supplier['SKU']==key].index
 # Method 2
 #        filtered_for_restock = filtered_supplier['SKU'] == key
 #if write the folliwng line of code it would be error because filtered_for_restock...
@@ -159,51 +154,26 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #this 1 next line is done by exactly the sum() statement below 
 #        to_minimize_prob += 'to order' = restock_dict[value]
 #        sum(scores.values())
-            to_minimize_prob += value <= sum(
-        order_qty_choices[idx_to_reorder]
-        for idx_to_reorder in filtered_for_restock
-#            revenue = product[sales_id] * quantity
-        )
+
+#Method 1        
+        total = 0
+        for option_idx in filtered_for_restock:
+            total =  total + order_qty_choices[option_idx]
+        kiet_prob += (value <= total)
+
+#Method 2
+#            to_minimize_prob += value <= sum(
+#        order_qty_choices[idx_to_reorder]
+#        for idx_to_reorder in filtered_for_restock
+#        )
 #connect sum(...) directly to <= value inside to_minimize_prob +=
-    to_minimize_prob += per_item <=budget
-    for index, row_ in filtered_supplier.iterrows():
-#use row_['Max capacity'] instead of just the reorder qty topup        
-#        max_to_order = restock_dict[row_['SKU']]
-        max_to_order = row_['Max capacity']  
-        to_minimize_prob += max_to_order*user_supply_switches[index] >= order_qty_choices[index]          
-        min_to_order = row_['Minimum order quantity']
-        to_minimize_prob += min_to_order*user_supply_switches[index] <= order_qty_choices[index]     
-    
+    kiet_prob += per_item <=budget
+
 #P6
-    solve_stats = to_minimize_prob.solve()
-
-#In PuLP, solve() updates the .status attribute on your problem variable (to_minimize_prob),...
-#... and pulp.LpStatus[...] translates that number into a readable word like "Optimal" or...
-#... "Infeasible"
-#following line needs .status after to_minimize_prob
-#PuLP 4.0+ removed prob.status from LpProblem and moved it to the LpSolveStats object...
-#... returned by prob.solve()
-    print(f"Status code for our problem.solve() is {solve_stats.status}, which means ")
-    stts =solve_stats.status.name
-    print(stts)
-
-    if stts != "Optimal":
-#        print("No optimum buying option available")
-        raise ValueError(f"No optimum buying option available, refer to issue: {stts}")
-
-    rsult = {}
-    for index2, value2 in order_qty_choices.items():
-        rsult[index2] = value2.varValue
-    filtered_supplier2 = filtered_supplier.copy()
-#string_lengths = map(len, ["dog", "cat", "zebra", "turtle"])
-#    mask_unified_monthly = map(lambda x, y, z, u: pd.notna(x) and pd.notna(y) and pd.notna(z) and pd.notna(u), unified_monthly["Opening quantity"],
-#                                    unified_monthly["Received quantity"], unified_monthly["Issued quantity"], unified_monthly["Closing quantity"])
-# Step 1: Grab the row labels (NO parentheses here)
-#    a = filtered_supplier2.index
-#index is an attribute just like varValue
-# Step 2: Run the .map() action on 'a' using a dot
-#    b = a.map(rsult)
-    a = filtered_supplier2.index
-    filtered_supplier2['Optimized order'] = a.map(rsult)
-#    filtered_supplier2['Optimized order'] = filtered_supplier2.map(rsult)
-    return filtered_supplier2
+#Solve/Extract
+    solve_stats = kiet_prob.solve()
+    final_order = {} 
+    for index6, qty in order_qty_choices.items(): 
+        final_order[index6] = qty.varValue
+    filtered_supplier['final order'] = filtered_supplier.index.map(final_order)
+    return filtered_supplier
