@@ -24,6 +24,7 @@ from src.config import MATERIAL_AUGUST, MATERIAL_OCTOBER
 from src.extract import extract_materials
 from src.analytics import check_material_balance
 from src.analytics import reorder_basedon_targetstock
+from src.config import EIDT_CSV 
 
 #Which materials are likely to run short, which vendor can cover the gap,...
 # and how much cash and extra stock would that order create?
@@ -102,10 +103,15 @@ def main():
     sliced_demand_df = sliced_demand_df[sliced_demand_df['Reorder quantity']>0]
 
     rstk2 = sliced_demand_df.rename(columns={'Reorder quantity': 'Reorder quantity confirmed'})
+    review_order = rstk2.rename(columns={'Reorder quantity confirmed': 'Suggested quantity'})
+    review_order.insert(loc=2, column='Reorder quantity confirmed', value=rstk2['Reorder quantity confirmed'])
+    review_order.to_csv(EIDT_CSV, index=False)
+    input("Open order_request.csv ... press Enter to continue")
+    review_order2 = pd.read_csv(EIDT_CSV)
 
     answer_budget = float(input("Please enter budget: "))
 
-    optiz = optimize(options_to_choose, rstk2, budget=answer_budget)
+    optiz = optimize(options_to_choose, review_order2, budget=answer_budget)
     print(optiz)
 if __name__ == "__main__":
     main()
