@@ -50,6 +50,7 @@ def validate_warehouse(db):
 def validate_order(order_table, column, option):
 #Validate edited quantities: numeric, finite, nonnegative whole numbers.
 #Option1: raise error, Option2: silently drop
+    order_table = order_table.copy()
     for key, row_ in order_table.iterrows():
         a = row_[column]
         if (pd.isna(a) or 
@@ -61,7 +62,7 @@ def validate_order(order_table, column, option):
             if option == 1:
                 raise ValueError(f"quantity for {column} of {row_['SKU']} is not a valid order quantity")
             elif option == 2:
-                order_table.loc[key].drop()
+                order_table.drop(index=key, inplace=True)
         else:
             pass
     return order_table
