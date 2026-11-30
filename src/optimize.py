@@ -167,7 +167,7 @@ def optimize(dim_supplier_withSKU, restock_table, budget):
 #        for idx_to_reorder in filtered_for_restock
 #        )
 #connect sum(...) directly to <= value inside to_minimize_prob +=
-    kiet_prob += per_item <=budget
+    kiet_prob += a3 <=budget
 
 #P6
 #Solve/Extract
