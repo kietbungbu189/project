@@ -12,3 +12,5 @@ MATERIAL_OCTOBER = (
 )
 EIDT_CSV = PROJECT_ROOT / "data" / "edit" / "order_request.csv"
 OPTIMIZING_TABLE = PROJECT_ROOT / "notebooks" / "optimizing_table_view.csv"
+OPTIMIZING_TABLE2 = PROJECT_ROOT / "notebooks" / "optimizing_table2_view.csv"
+OPTIMIZING_TABLE3 = PROJECT_ROOT / "notebooks" / "optimizing_table3_view.csv"

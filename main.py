@@ -28,6 +28,9 @@ from src.config import EIDT_CSV
 import pandas as pd
 from src.validate import validate_order
 from src.config import OPTIMIZING_TABLE
+from src.analytics import analyze_order
+from src.config import OPTIMIZING_TABLE2
+from src.config import OPTIMIZING_TABLE3
 
 #Which materials are likely to run short, which vendor can cover the gap,...
 # and how much cash and extra stock would that order create?
@@ -123,6 +126,10 @@ def main():
 #Because PuLP can split one SKU's order across two different suppliers (for example,...
 #... buying 200 from Supplier A and 300 from Supplier B), a single SKU might...
 #... appear on multiple rows in purchase_summary
+    placed_order = pd.merge(placed_order, review_order2[['SKU', 'Reorder quantity confirmed']], on='SKU', how='left')
+    placed_order.to_csv(OPTIMIZING_TABLE2)
+    placed_analyzed_order = analyze_order(placed_order, to_order_column='Reorder quantity confirmed', ordered_column='final order')
+    placed_order.to_csv(OPTIMIZING_TABLE3)
 
 if __name__ == "__main__":
     main()
