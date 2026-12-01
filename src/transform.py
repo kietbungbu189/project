@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from src.config import FONT_MAPPING
 import re
+import html
 
 def build_dim_supplier(raw):
     suppliers = (

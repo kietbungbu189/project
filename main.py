@@ -32,6 +32,8 @@ from src.analytics import analyze_order
 from src.config import OPTIMIZING_TABLE2
 from src.config import OPTIMIZING_TABLE3
 from src.config import UNIFIED_MONTHLY
+from src.transform import convert_font
+from src.config import FONT_MAPPING
 
 #Which materials are likely to run short, which vendor can cover the gap,...
 # and how much cash and extra stock would that order create?
@@ -60,6 +62,8 @@ def main():
     merge2 = merge2.drop(columns=['Supplier name', 'Location', 'Shipping carriers', 'Transportation modes', 'Routes', 'Product type', 'Price'])
 
     unified_monthly_main = extract_materials(MATERIAL_AUGUST, MATERIAL_OCTOBER)
+#In your code, unified_monthly_main.iloc[:, 4] already supplies those values. Each value becomes a
+    unified_monthly_main.iloc[:,4] = unified_monthly_main.iloc[:,4].apply(lambda a: convert_font(a, FONT_MAPPING))
     unified_monthly_main.to_csv(UNIFIED_MONTHLY, index=False)
 
     matched_balance_main = check_material_balance(unified_monthly_main)
