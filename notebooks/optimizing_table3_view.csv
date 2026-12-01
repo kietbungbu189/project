@@ -1,4 +1,4 @@
-,SKU,Base price,Per-unit purchase cost,Shipping cost,Minimum order quantity,Max capacity,Supplier index,Logistics index,final order,Reorder quantity confirmed,total per sku
+index,SKU,Base price,Per-unit purchase cost,Shipping cost,Minimum order quantity,Max capacity,Supplier index,Logistics index,final order,Reorder quantity confirmed,total per sku
 0,SKU2,11.319683293090566,16.008244478478737,6.828032669751151,89,1781,16,30,0.0,49,522.8928225559234
 1,SKU2,11.319683293090566,10.671282092978029,4.360201185715484,49,2276,17,11,49.0,49,522.8928225559234
 2,SKU2,11.319683293090566,25.73242840345297,10.017463277291013,45,2535,2,31,0.0,49,522.8928225559234

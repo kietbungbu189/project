@@ -1,5 +1,7 @@
 import pandas as pd
 import numpy as np
+from src.config import FONT_MAPPING
+import re
 
 def build_dim_supplier(raw):
     suppliers = (
@@ -55,4 +57,29 @@ def options(dim_product, dim_supplier, dim_logistics, options_per_sku=3, seed=8)
         
         print(f"Row {index}: product {pdt['SKU']} has type {pdt['Product type']} and price {pdt['Price']}")
     return pd.DataFrame(options_to_choose_rows)
+
+def convert_font(posttext, font_map):
+#    not isinstance(a, (int, float)) 
+    if not isinstance(posttext, (str)):
+        raise ValueError(f"{posttext} is not text")
+    else:
+        no_tags = re.sub(r'<[^>]+>', ' ', posttext)
+        decoded_text = html.unescape(no_tags)
+        clean_text = ' '.join(decoded_text.split())
+#Method 1
+#Unlike re.search() or re.match(), the re.sub() function returns a plain text...
+#... string directly, not a Match object
+        the_word_Im_hunting_for = re.compile('|'.join(map(re.escape, font_map.keys())))
+        no_font = the_word_Im_hunting_for.sub(lambda a: font_map[a.group(0)], clean_text)        
+
+#Method 2
+#        no_font = clean_text
+#        for key, value in font_map.items():
+#            no_font = re.sub(re.escape(key), value, no_font)
+    return no_font
+
+
+
+   
+
     

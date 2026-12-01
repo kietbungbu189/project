@@ -31,6 +31,7 @@ from src.config import OPTIMIZING_TABLE
 from src.analytics import analyze_order
 from src.config import OPTIMIZING_TABLE2
 from src.config import OPTIMIZING_TABLE3
+from src.config import UNIFIED_MONTHLY
 
 #Which materials are likely to run short, which vendor can cover the gap,...
 # and how much cash and extra stock would that order create?
@@ -42,24 +43,24 @@ def main():
     suppliers = build_dim_supplier(raw)
     print(f"Raw rows: {len(raw)}")
     print(f"Supplier-location combinations: {len(suppliers)}")
-    print(suppliers.head())
+    print(suppliers.head(3))
 
     logistics = build_dim_logistics(raw)
     print(f"Raw rows: {len(raw)}")
     print(f"Shipping carriers-Transportation modes-Routes combinations: {len(logistics)}")
-    print(logistics.head())
+    print(logistics.head(3))
 
     products = build_dim_product(raw)
     print(f"Raw rows: {len(raw)}")
     print(f"SKU records: {len(products)}")
-    print(products.head())
+    print(products.head(3))
 
     merge1 = attach_keys(raw, suppliers, ['Supplier name', 'Location'])
     merge2 = attach_keys(merge1, logistics, ['Shipping carriers', 'Transportation modes', 'Routes'])
     merge2 = merge2.drop(columns=['Supplier name', 'Location', 'Shipping carriers', 'Transportation modes', 'Routes', 'Product type', 'Price'])
 
     unified_monthly_main = extract_materials(MATERIAL_AUGUST, MATERIAL_OCTOBER)
-    print(unified_monthly_main.head())
+    unified_monthly_main.to_csv(UNIFIED_MONTHLY, index=False)
 
     matched_balance_main = check_material_balance(unified_monthly_main)
 
@@ -70,13 +71,13 @@ def main():
     validate_warehouse(DB)
 
     low_stock = check_low_stock(merge2, 'Stock levels')
-    print(low_stock.head())
+    print(low_stock.head(3))
 
     priority = priority_stock(merge2, 'Stock levels', 'Number of products sold')
-    print(priority.head())
+    print(priority.head(3))
 
     classify = merge2['Stock levels'].apply(classify_stock)
-    print(classify.head())
+    print(classify.head(3))
 
     total = total_revenue(merge2, 'Revenue generated')
     print(total)
@@ -85,24 +86,24 @@ def main():
     print(profit)
 
     shipping = shipping_costs(merge2)
-    print(shipping.head())
+    print(shipping.head(3))
 
     boxes = boxes_required(merge2, 'Number of products sold')
-    print(boxes.head())
+    print(boxes.head(3))
 
     low_20 = below_20_stock(merge2, 'Stock levels')
-    print(low_20.head())
+    print(low_20.head(3))
     
     log_analysis(merge2, total, low_stock)
 
     options_to_choose = options(products, suppliers, logistics)
-    print(options_to_choose.head())
+    print(options_to_choose.head(3))
 
     rstk = restock(low_20, 'Stock levels')
-    print(rstk.head()) 
+    print(rstk.head(3)) 
     
     added_reord = reorder_basedon_targetstock(merge2)
-    print(added_reord.head())
+    print(added_reord.head(3))
 
     sliced_demand_df = added_reord[['SKU', 'Reorder quantity']]
 
