@@ -203,5 +203,5 @@ def analyze_order(order_table, to_order_column, ordered_column):
 #    order_table_pivot = order_table.pivot_table(index="SKU", columns="Options", values=ordered_column, aggfunc="sum", fill_value=0).reset_index()    
     for key, row_ in order_table.iterrows():
         print(row_[['SKU', 'Supplier index', 'Logistics index', 'Reorder quantity confirmed', 'final order', 'total per sku']])
-
+    return order_table
 

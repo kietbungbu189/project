@@ -120,16 +120,16 @@ def main():
     answer_budget = float(input("Please enter budget: "))
 
     optiz = optimize(options_to_choose, review_order2, budget=answer_budget)
-    optiz.to_csv(OPTIMIZING_TABLE)
+    optiz.to_csv(OPTIMIZING_TABLE, index=False)
 
     placed_order = validate_order(optiz, column='final order', option=2)
 #Because PuLP can split one SKU's order across two different suppliers (for example,...
 #... buying 200 from Supplier A and 300 from Supplier B), a single SKU might...
 #... appear on multiple rows in purchase_summary
     placed_order = pd.merge(placed_order, review_order2[['SKU', 'Reorder quantity confirmed']], on='SKU', how='left')
-    placed_order.to_csv(OPTIMIZING_TABLE2)
+    placed_order.to_csv(OPTIMIZING_TABLE2, index=False)
     placed_analyzed_order = analyze_order(placed_order, to_order_column='Reorder quantity confirmed', ordered_column='final order')
-    placed_order.to_csv(OPTIMIZING_TABLE3)
+    placed_analyzed_order.to_csv(OPTIMIZING_TABLE3, index=False)
 
 if __name__ == "__main__":
     main()
