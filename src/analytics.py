@@ -196,8 +196,8 @@ def reorder_basedon_targetstock(table, target_stock=50):
     return table
 
 def analyze_order(order_table, to_order_column, ordered_column):
-    order_table['purchase cost'] = order_table['final order']*order_table['Per-unit purchase cost'] 
-    order_table = order_table.groupby("SKU")["purchase cost"].sum()
+    order_table['total per sku'] = order_table['final order']*order_table['Per-unit purchase cost'] 
+    order_table['total per sku'] = order_table.groupby("SKU", as_index=False)['total per sku'].transform(sum)
     order_table = order_table.reset_index()
 #or:
 #    order_table_pivot = order_table.pivot_table(index="SKU", columns="Options", values=ordered_column, aggfunc="sum", fill_value=0).reset_index()    
