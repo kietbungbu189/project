@@ -79,6 +79,8 @@ def convert_font(posttext, font_map):
 #            no_font = re.sub(re.escape(key), value, no_font)
     return no_font
 
+def split_table(table, column, criteria):
+    
 
 
    
