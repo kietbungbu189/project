@@ -73,6 +73,7 @@ def convert_font(posttext, font_map):
         the_word_Im_hunting_for = re.compile('|'.join(map(re.escape, font_map.keys())))
 #match.group(0) in Python regex (re) serves that exact same "extract the value out of...
 #... a wrapper object" purpose as v.varValue and d.get()
+#map is like vector math, and reduce is like using groupby().sum()
         no_font = the_word_Im_hunting_for.sub(lambda a: font_map[a.group(0)], clean_text)        
 
 #Method 2
