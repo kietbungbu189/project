@@ -71,6 +71,8 @@ def convert_font(posttext, font_map):
 #Unlike re.search() or re.match(), the re.sub() function returns a plain text...
 #... string directly, not a Match object
         the_word_Im_hunting_for = re.compile('|'.join(map(re.escape, font_map.keys())))
+#match.group(0) in Python regex (re) serves that exact same "extract the value out of...
+#... a wrapper object" purpose as v.varValue and d.get()
         no_font = the_word_Im_hunting_for.sub(lambda a: font_map[a.group(0)], clean_text)        
 
 #Method 2
